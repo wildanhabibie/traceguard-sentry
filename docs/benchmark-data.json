@@ -1,0 +1,313 @@
+{
+  "generatedAt": "2026-12-26T04:45:25.382Z",
+  "sentrySent": false,
+  "v1": {
+    "version": "v1-buggy",
+    "agentName": "TraceGuard-v1-Buggy",
+    "conversationId": "traceguard-v1-buggy-my3xrlma",
+    "model": "qwen2.5-14b-instruct",
+    "durationMs": 1927,
+    "llmTurns": 6,
+    "toolCalls": 21,
+    "retryCount": 9,
+    "totalInputTokens": 159181,
+    "totalOutputTokens": 130,
+    "totalTokens": 159311,
+    "estimatedCostUsd": 0.023955,
+    "guardrailTriggered": false,
+    "findings": [
+      {
+        "package": "express@4.18.2",
+        "license": "MIT",
+        "licenseOk": true,
+        "cveCount": 1
+      },
+      {
+        "package": "lodash@4.17.21",
+        "license": "MIT",
+        "licenseOk": true,
+        "cveCount": 0
+      },
+      {
+        "package": "sharp@0.33.5",
+        "license": "Apache-2.0",
+        "licenseOk": true,
+        "cveCount": 0
+      },
+      {
+        "package": "gpl-pdf-kit@1.4.0",
+        "license": "GPL-3.0-only",
+        "licenseOk": false,
+        "cveCount": 0
+      }
+    ],
+    "finalAnswer": "Audit complete (v1-buggy): 1 MEDIUM CVE in express@4.18.2 (upgrade to 4.19.2) and 1 GPL-3.0 license conflict in gpl-pdf-kit@1.4.0. lodash@4.17.21 and sharp@0.33.5 are clean.",
+    "spansCount": 27,
+    "spansLog": [
+      {
+        "op": "gen_ai.chat",
+        "name": "chat qwen2.5-14b-instruct (turn 1)",
+        "inputTokens": 70,
+        "outputTokens": 18
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "fetch_package_manifest(express@4.18.2)",
+        "bytes": 41733
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "check_cve_advisories(express@4.18.2) #1",
+        "retry": false
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "verify_spdx_license(express@4.18.2)",
+        "compatible": true
+      },
+      {
+        "op": "gen_ai.chat",
+        "name": "chat qwen2.5-14b-instruct (turn 2)",
+        "inputTokens": 11449,
+        "outputTokens": 16
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "fetch_package_manifest(lodash@4.17.21)",
+        "bytes": 41622
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "check_cve_advisories(lodash@4.17.21) #1",
+        "retry": false
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "check_cve_advisories(lodash@4.17.21) #2",
+        "retry": true
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "check_cve_advisories(lodash@4.17.21) #3",
+        "retry": true
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "check_cve_advisories(lodash@4.17.21) #4",
+        "retry": true
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "verify_spdx_license(lodash@4.17.21)",
+        "compatible": true
+      },
+      {
+        "op": "gen_ai.chat",
+        "name": "chat qwen2.5-14b-instruct (turn 3)",
+        "inputTokens": 22762,
+        "outputTokens": 16
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "fetch_package_manifest(sharp@0.33.5)",
+        "bytes": 41627
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "check_cve_advisories(sharp@0.33.5) #1",
+        "retry": false
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "check_cve_advisories(sharp@0.33.5) #2",
+        "retry": true
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "check_cve_advisories(sharp@0.33.5) #3",
+        "retry": true
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "check_cve_advisories(sharp@0.33.5) #4",
+        "retry": true
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "verify_spdx_license(sharp@0.33.5)",
+        "compatible": true
+      },
+      {
+        "op": "gen_ai.chat",
+        "name": "chat qwen2.5-14b-instruct (turn 4)",
+        "inputTokens": 34077,
+        "outputTokens": 17
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "fetch_package_manifest(gpl-pdf-kit@1.4.0)",
+        "bytes": 41634
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "check_cve_advisories(gpl-pdf-kit@1.4.0) #1",
+        "retry": false
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "check_cve_advisories(gpl-pdf-kit@1.4.0) #2",
+        "retry": true
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "check_cve_advisories(gpl-pdf-kit@1.4.0) #3",
+        "retry": true
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "check_cve_advisories(gpl-pdf-kit@1.4.0) #4",
+        "retry": true
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "verify_spdx_license(gpl-pdf-kit@1.4.0)",
+        "compatible": false
+      },
+      {
+        "op": "gen_ai.chat",
+        "name": "chat qwen2.5-14b-instruct (turn 5)",
+        "inputTokens": 45398,
+        "outputTokens": 19
+      },
+      {
+        "op": "gen_ai.chat",
+        "name": "chat qwen2.5-14b-instruct (final)",
+        "inputTokens": 45425,
+        "outputTokens": 44
+      }
+    ]
+  },
+  "v2": {
+    "version": "v2-fixed",
+    "agentName": "TraceGuard-v2-Fixed",
+    "conversationId": "traceguard-v2-fixed-my3xrlma",
+    "model": "qwen2.5-14b-instruct",
+    "durationMs": 331,
+    "llmTurns": 2,
+    "toolCalls": 12,
+    "retryCount": 0,
+    "totalInputTokens": 282,
+    "totalOutputTokens": 62,
+    "totalTokens": 344,
+    "estimatedCostUsd": 0.00008,
+    "guardrailTriggered": false,
+    "findings": [
+      {
+        "package": "express@4.18.2",
+        "license": "MIT",
+        "licenseOk": true,
+        "cveCount": 1
+      },
+      {
+        "package": "lodash@4.17.21",
+        "license": "MIT",
+        "licenseOk": true,
+        "cveCount": 0
+      },
+      {
+        "package": "sharp@0.33.5",
+        "license": "Apache-2.0",
+        "licenseOk": true,
+        "cveCount": 0
+      },
+      {
+        "package": "gpl-pdf-kit@1.4.0",
+        "license": "GPL-3.0-only",
+        "licenseOk": false,
+        "cveCount": 0
+      }
+    ],
+    "finalAnswer": "Audit complete (v2-fixed): 1 MEDIUM CVE in express@4.18.2 (upgrade to 4.19.2) and 1 GPL-3.0 license conflict in gpl-pdf-kit@1.4.0. lodash@4.17.21 and sharp@0.33.5 are clean.",
+    "spansCount": 14,
+    "spansLog": [
+      {
+        "op": "gen_ai.chat",
+        "name": "chat qwen2.5-14b-instruct (turn 1)",
+        "inputTokens": 70,
+        "outputTokens": 18
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "fetch_package_manifest(express@4.18.2)",
+        "bytes": 75
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "check_cve_advisories(express@4.18.2)",
+        "retry": false
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "verify_spdx_license(express@4.18.2)",
+        "compatible": true
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "fetch_package_manifest(lodash@4.17.21)",
+        "bytes": 75
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "check_cve_advisories(lodash@4.17.21)",
+        "retry": false
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "verify_spdx_license(lodash@4.17.21)",
+        "compatible": true
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "fetch_package_manifest(sharp@0.33.5)",
+        "bytes": 80
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "check_cve_advisories(sharp@0.33.5)",
+        "retry": false
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "verify_spdx_license(sharp@0.33.5)",
+        "compatible": true
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "fetch_package_manifest(gpl-pdf-kit@1.4.0)",
+        "bytes": 87
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "check_cve_advisories(gpl-pdf-kit@1.4.0)",
+        "retry": false
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "name": "verify_spdx_license(gpl-pdf-kit@1.4.0)",
+        "compatible": false
+      },
+      {
+        "op": "gen_ai.chat",
+        "name": "chat qwen2.5-14b-instruct (final)",
+        "inputTokens": 212,
+        "outputTokens": 44
+      }
+    ]
+  },
+  "deltas": {
+    "tokenReductionPct": 99.8,
+    "latencyReductionPct": 82.8,
+    "toolReductionPct": 42.9,
+    "silentRetriesEliminated": 9
+  }
+}

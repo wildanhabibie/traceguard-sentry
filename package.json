@@ -1,0 +1,17 @@
+{
+  "name": "traceguard-sentry",
+  "version": "1.0.0",
+  "description": "TraceGuard — Debugging Silent Retry Loops & 91% Token Explosion in a Multi-Turn Compliance Agent with Sentry Agent Tracing, Conversations & MCP Spans.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "benchmark": "node src/run-benchmark.mjs",
+    "test": "node --test tests/traceguard.test.mjs"
+  },
+  "dependencies": {
+    "@sentry/node": "^10.0.0"
+  }
+}

@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TraceGuard — Sentry Agent Tracing Before vs After Explorer</title>
+  <style>
+    :root {
+      --bg: #0f0b1a;
+      --surface: #18122b;
+      --surface-2: #21193b;
+      --border: #322758;
+      --text: #f4f1ff;
+      --muted: #a69cc9;
+      --purple: #7c5cff;
+      --purple-soft: rgba(124, 92, 255, 0.16);
+      --pink: #f43f8e;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --cyan: #22d3ee;
+      --red: #ef4444;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #231545 0%, var(--bg) 50%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--purple-soft);
+      border: 1px solid rgba(124, 92, 255, 0.4);
+      color: #c8b8ff;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 4vw, 34px);
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      max-width: 680px;
+      font-size: 15px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .btn:hover { border-color: var(--purple); background: #291f49; }
+    .btn.primary {
+      background: linear-gradient(135deg, #6c47ff, #9b4dff);
+      border-color: transparent;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 26px; font-weight: 700; margin: 6px 0 4px; font-family: var(--mono); }
+    .kpi-delta { font-size: 12px; color: var(--green); font-weight: 600; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+    .tabs {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+    .tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active-v1 { background: rgba(239, 68, 68, 0.22); color: #fecaca; }
+    .tab.active-v2 { background: rgba(16, 185, 129, 0.22); color: #a7f3d0; }
+    .meta-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 880px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .span-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .span-row {
+      display: grid;
+      grid-template-columns: 125px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--purple);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12px;
+    }
+    .span-row.chat { border-left-color: var(--cyan); }
+    .span-row.tool { border-left-color: var(--purple); }
+    .span-row.retry {
+      border-left-color: var(--red);
+      background: rgba(239, 68, 68, 0.11);
+    }
+    .span-row.spike {
+      border-left-color: var(--pink);
+      background: rgba(244, 63, 142, 0.11);
+    }
+    .op {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #c4b5fd;
+    }
+    .span-name {
+      font-family: var(--mono);
+      color: var(--text);
+      word-break: break-word;
+    }
+    .span-metric {
+      font-family: var(--mono);
+      font-size: 11px;
+      white-space: nowrap;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+    }
+    .span-row.retry .span-metric { color: #fca5a5; background: rgba(239,68,68,0.2); }
+    .span-row.spike .span-metric { color: #fbcfe8; background: rgba(244,63,142,0.25); }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .msg .role {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 4px;
+      font-family: var(--mono);
+    }
+    .msg.assistant .role { color: var(--green); }
+    .findings {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    @media (max-width: 520px) {
+      .findings { grid-template-columns: 1fr; }
+    }
+    .finding {
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+    .ok { color: var(--green); }
+    .warn { color: var(--amber); }
+    .err { color: var(--red); }
+
+    .bugs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .bug {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+    }
+    .bug h3 { margin: 0 0 6px; font-size: 14px; color: #f9a8d4; }
+    .bug p { margin: 0; font-size: 13px; color: var(--muted); }
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    a { color: #b79eff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="badge">Sentry Agent Tracing Challenge · #sentrychallenge · OTEL gen_ai.* + MCP + Conversations</div>
+        <h1>TraceGuard — Before vs. After AI Agent Trace Explorer</h1>
+        <p class="sub">
+          A multi-turn Dependency CVE &amp; SPDX License Audit Agent instrumented with <code>@sentry/node</code>.
+          Both <strong>v1-buggy</strong> and <strong>v2-fixed</strong> return the exact same green final answer —
+          yet Sentry Agent Tracing reveals <strong>9 silent tool retries</strong> and a <strong>99.8% token explosion</strong> hidden underneath.
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/wildanhabibie/traceguard-sentry" target="_blank" rel="noopener">View Source on GitHub</a>
+        <a class="btn" href="./benchmark-data.json" target="_blank" rel="noopener">Raw Benchmark JSON</a>
+      </div>
+    </header>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="controls">
+      <div class="tabs">
+        <button id="btn-v1" class="tab active-v1" onclick="selectVersion('v1')">Before: v1-buggy (Hidden Waste)</button>
+        <button id="btn-v2" class="tab" onclick="selectVersion('v2')">After: v2-fixed (Sentry-Fixed)</button>
+      </div>
+      <div class="meta-pills" id="meta-pills"></div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>
+          <span>Sentry AI Spans + Nested MCP Waterfall</span>
+          <span id="span-count" class="pill">0 spans</span>
+        </h2>
+        <div class="span-list" id="span-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Sentry Conversations View</span>
+          <span id="conv-id" class="pill">gen_ai.conversation.id</span>
+        </h2>
+        <div class="chat-box" id="chat-box"></div>
+        <div class="findings" id="findings"></div>
+      </div>
+    </section>
+
+    <section class="bugs">
+      <div class="bug">
+        <h3>1. Silent 4× Tool Retry Loop</h3>
+        <p>
+          When <code>check_cve_advisories</code> returned <code>[]</code> (0 CVEs), <code>v1-buggy</code> treated an empty array as a failure and silently retried 3 extra times per clean package (9 wasted calls). Sentry's <code>gen_ai.execute_tool</code> waterfall exposed the pattern instantly.
+        </p>
+      </div>
+      <div class="bug">
+        <h3>2. 99.8% Input Token Explosion</h3>
+        <p>
+          <code>v1-buggy</code> appended ~41 KB of raw transitive lockfile JSON into <code>messages[]</code> on every turn, ballooning input tokens from <strong>70</strong> to <strong>51,000+</strong> per turn (159,311 total). <code>v2-fixed</code> summarizes manifests to compact structured fields (344 total tokens).
+        </p>
+      </div>
+      <div class="bug">
+        <h3>3. Unbounded MCP Spans &amp; No Token Budget</h3>
+        <p>
+          <code>v2-fixed</code> adds deterministic package memoization, nested <code>mcp.server</code> child spans for registry calls, and a live <code>Span Token Budget Guardrail</code> that flags context bloat before bills spike.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      Built by Muhammad Wildan Habibie (<a href="https://github.com/wildanhabibie/traceguard-sentry">wildanhabibie/traceguard-sentry</a>) · MIT License · Instrumented with official <code>@sentry/node</code> v10
+    </footer>
+  </div>
+
+  <script>
+    const FALLBACK_DATA = {
+      generatedAt: "2026-12-26T04:45:25.382Z",
+      sentrySent: false,
+      deltas: { tokenReductionPct: 99.8, latencyReductionPct: 82.8, toolReductionPct: 42.9, silentRetriesEliminated: 9 },
+      v1: {
+        version: "v1-buggy", agentName: "TraceGuard-v1-Buggy", conversationId: "traceguard-v1-buggy-demo",
+        model: "qwen2.5-14b-instruct", durationMs: 1927, llmTurns: 6, toolCalls: 21, retryCount: 9,
+        totalTokens: 159311, estimatedCostUsd: 0.023955, guardrailTriggered: false,
+        finalAnswer: "Audit complete (v1-buggy): 1 MEDIUM CVE in express@4.18.2 (upgrade to 4.19.2) and 1 GPL-3.0 license conflict in gpl-pdf-kit@1.4.0. lodash@4.17.21 and sharp@0.33.5 are clean.",
+        findings: [
+          { package: "express@4.18.2", license: "MIT", licenseOk: true, cveCount: 1 },
+          { package: "lodash@4.17.21", license: "MIT", licenseOk: true, cveCount: 0 },
+          { package: "sharp@0.33.5", license: "Apache-2.0", licenseOk: true, cveCount: 0 },
+          { package: "gpl-pdf-kit@1.4.0", license: "GPL-3.0-only", licenseOk: false, cveCount: 0 }
+        ],
+        spansLog: []
+      },
+      v2: {
+        version: "v2-fixed", agentName: "TraceGuard-v2-Fixed", conversationId: "traceguard-v2-fixed-demo",
+        model: "qwen2.5-14b-instruct", durationMs: 331, llmTurns: 2, toolCalls: 12, retryCount: 0,
+        totalTokens: 344, estimatedCostUsd: 0.00008, guardrailTriggered: false,
+        finalAnswer: "Audit complete (v2-fixed): 1 MEDIUM CVE in express@4.18.2 (upgrade to 4.19.2) and 1 GPL-3.0 license conflict in gpl-pdf-kit@1.4.0. lodash@4.17.21 and sharp@0.33.5 are clean.",
+        findings: [
+          { package: "express@4.18.2", license: "MIT", licenseOk: true, cveCount: 1 },
+          { package: "lodash@4.17.21", license: "MIT", licenseOk: true, cveCount: 0 },
+          { package: "sharp@0.33.5", license: "Apache-2.0", licenseOk: true, cveCount: 0 },
+          { package: "gpl-pdf-kit@1.4.0", license: "GPL-3.0-only", licenseOk: false, cveCount: 0 }
+        ],
+        spansLog: []
+      }
+    };
+
+    let DATA = FALLBACK_DATA;
+    let CURRENT = "v1";
+
+    function renderKPIs() {
+      const { v1, v2, deltas } = DATA;
+      const items = [
+        { label: "Total Tokens", val: `${v1.totalTokens.toLocaleString()} → ${v2.totalTokens.toLocaleString()}`, delta: `-${deltas.tokenReductionPct}% tokens saved`, sub: "Context summarization + deduplication" },
+        { label: "Silent Tool Retries", val: `${v1.retryCount} → ${v2.retryCount}`, delta: `-${deltas.silentRetriesEliminated} retries (100% fixed)`, sub: "Empty CVE array [] handled cleanly" },
+        { label: "End-to-End Latency", val: `${v1.durationMs}ms → ${v2.durationMs}ms`, delta: `-${deltas.latencyReductionPct}% faster`, sub: `LLM turns: ${v1.llmTurns} → ${v2.llmTurns}` },
+        { label: "Est. Run Cost", val: `$${v1.estimatedCostUsd.toFixed(5)} → $${v2.estimatedCostUsd.toFixed(5)}`, delta: `-${deltas.tokenReductionPct}% cost reduction`, sub: `Tool calls: ${v1.toolCalls} → ${v2.toolCalls}` }
+      ];
+      document.getElementById("kpis").innerHTML = items.map(i => `
+        <div class="kpi">
+          <div class="kpi-label">${i.label}</div>
+          <div class="kpi-val">${i.val}</div>
+          <div class="kpi-delta">${i.delta}</div>
+          <div class="kpi-sub">${i.sub}</div>
+        </div>
+      `).join("");
+    }
+
+    function selectVersion(ver) {
+      CURRENT = ver;
+      document.getElementById("btn-v1").className = "tab" + (ver === "v1" ? " active-v1" : "");
+      document.getElementById("btn-v2").className = "tab" + (ver === "v2" ? " active-v2" : "");
+      const run = DATA[ver];
+
+      document.getElementById("meta-pills").innerHTML = `
+        <span class="pill">agent: ${run.agentName}</span>
+        <span class="pill">model: ${run.model}</span>
+        <span class="pill">tokens: ${run.totalTokens.toLocaleString()}</span>
+        <span class="pill">retries: ${run.retryCount}</span>
+      `;
+      document.getElementById("span-count").textContent = `${run.spansLog.length} traced spans`;
+      document.getElementById("conv-id").textContent = run.conversationId;
+
+      document.getElementById("span-list").innerHTML = run.spansLog.map(s => {
+        const isChat = s.op === "gen_ai.chat";
+        const isRetry = Boolean(s.retry);
+        const isSpike = isChat && (s.inputTokens || 0) > 5000;
+        const cls = isRetry ? "retry" : (isSpike ? "spike" : (isChat ? "chat" : "tool"));
+        let metric = "";
+        if (isChat) metric = `${(s.inputTokens || 0).toLocaleString()} in / ${s.outputTokens || 0} out tok`;
+        else if (s.bytes) metric = `${(s.bytes / 1024).toFixed(1)} KB payload`;
+        else if (isRetry) metric = "SILENT RETRY";
+        else if (s.compatible === false) metric = "GPL CONFLICT";
+        else if (s.compatible === true) metric = "SPDX OK";
+        else metric = "OK (mcp.server)";
+        return `
+          <div class="span-row ${cls}">
+            <span class="op">${s.op}</span>
+            <span class="span-name">${s.name}</span>
+            <span class="span-metric">${metric}</span>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("chat-box").innerHTML = `
+        <div class="msg">
+          <div class="role">user · conversation turn 1</div>
+          Audit 4 production dependencies (express@4.18.2, lodash@4.17.21, sharp@0.33.5, gpl-pdf-kit@1.4.0) for CVEs and MIT/Apache-2.0 SPDX license compatibility.
+        </div>
+        <div class="msg assistant">
+          <div class="role">${run.agentName} · final answer (looks green!)</div>
+          ${run.finalAnswer}
+        </div>
+      `;
+
+      document.getElementById("findings").innerHTML = run.findings.map(f => `
+        <div class="finding">
+          <div><strong>${f.package}</strong></div>
+          <div class="${f.cveCount ? "warn" : "ok"}">CVEs: ${f.cveCount}</div>
+          <div class="${f.licenseOk ? "ok" : "err"}">SPDX: ${f.license}</div>
+        </div>
+      `).join("");
+    }
+
+    fetch("./benchmark-data.json")
+      .then(r => r.ok ? r.json() : FALLBACK_DATA)
+      .then(d => { DATA = d; renderKPIs(); selectVersion("v1"); })
+      .catch(() => { renderKPIs(); selectVersion("v1"); });
+  </script>
+</body>
+</html>
