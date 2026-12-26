@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-26T04:45:25.382Z",
-  "sentrySent": false,
+  "generatedAt": "2026-12-26T04:52:29.347Z",
+  "sentrySent": true,
   "v1": {
     "version": "v1-buggy",
     "agentName": "TraceGuard-v1-Buggy",
-    "conversationId": "traceguard-v1-buggy-my3xrlma",
+    "conversationId": "traceguard-v1-buggy-my3y0oq5",
     "model": "qwen2.5-14b-instruct",
-    "durationMs": 1927,
+    "durationMs": 1934,
     "llmTurns": 6,
     "toolCalls": 21,
     "retryCount": 9,
@@ -190,9 +190,9 @@
   "v2": {
     "version": "v2-fixed",
     "agentName": "TraceGuard-v2-Fixed",
-    "conversationId": "traceguard-v2-fixed-my3xrlma",
+    "conversationId": "traceguard-v2-fixed-my3y0oq5",
     "model": "qwen2.5-14b-instruct",
-    "durationMs": 331,
+    "durationMs": 335,
     "llmTurns": 2,
     "toolCalls": 12,
     "retryCount": 0,
@@ -306,7 +306,7 @@
   },
   "deltas": {
     "tokenReductionPct": 99.8,
-    "latencyReductionPct": 82.8,
+    "latencyReductionPct": 82.7,
     "toolReductionPct": 42.9,
     "silentRetriesEliminated": 9
   }
